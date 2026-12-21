@@ -124,6 +124,9 @@ groups, `\b`, `\x`, `\u`, `\p`, `[]`/`[^]`, flags such as `i`/`m`/`s`/`u`/`v`/`y
 Cross-check: every original pattern in the "Find the fix" challenge set is flagged and every
 reference fix is not (`test/redos.test.js`).
 
+To audit real code, use [recheck](https://github.com/makenowjust-labs/recheck), a free, open-source ReDoS
+checker built for that job. redos-check stays a small companion to the page and will not be published.
+
 ## How it's built
 
 Vanilla HTML/CSS/JS, **zero dependencies**. A recursive-descent parser builds an AST; a

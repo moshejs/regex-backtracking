@@ -4,7 +4,27 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Why is my regex slow? — The Lab</title>
-  <meta name="description" content="A hand-written backtracking regex engine, instrumented to count every step. Watch an innocent pattern like (a+)+$ detonate into millions of steps on a twenty-character string. Interactive, zero dependencies." />
+  <meta name="description" content="A hand-written regex engine that counts every step. Watch (a+)+$ blow up to millions of steps on a short string, then learn how to fix patterns like it." />
+  <link rel="canonical" href="https://moshejs.github.io/regex-backtracking/" />
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="theme-color" content="#0a0b0e" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="The Lab" />
+  <meta property="og:title" content="Why is my regex slow?" />
+  <meta property="og:description" content="A hand-written regex engine that counts every step. Watch (a+)+$ blow up to millions of steps on a short string, then learn how to fix patterns like it." />
+  <meta property="og:url" content="https://moshejs.github.io/regex-backtracking/" />
+  <meta property="og:image" content="https://moshejs.github.io/regex-backtracking/og.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Why is my regex slow? The pattern (a+)+$ on 18 letters a and an exclamation mark takes 4,194,284 steps to fail." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Why is my regex slow?" />
+  <meta name="twitter:description" content="A hand-written regex engine that counts every step. Watch (a+)+$ blow up to millions of steps on a short string, then learn how to fix patterns like it." />
+  <meta name="twitter:image" content="https://moshejs.github.io/regex-backtracking/og.png" />
+  <meta name="twitter:image:alt" content="Why is my regex slow? The pattern (a+)+$ on 18 letters a and an exclamation mark takes 4,194,284 steps to fail." />
   <!-- Google Analytics 4 (consent mode v2; skipped on localhost and preview hosts) -->
   <script>
     (function () {
@@ -228,7 +248,7 @@
     </section>
 
     <!-- ============ THE INTERACTIVE ============ -->
-    <section style="margin: 30px 0 10px;">
+    <section id="lab" style="margin: 30px 0 10px; scroll-margin-top: 72px;">
       <div class="toolbar">
         <div class="field">
           <label for="rx-pattern">Pattern</label>
@@ -317,7 +337,8 @@
 
       <h2>How to spot the danger</h2>
       <p>The red flag is <strong>a quantifier inside a quantifier over the same characters</strong>: <code>(a+)+</code>, <code>(a*)*</code>, <code>(.*)*</code>, <code>(\d+)*</code>. Close cousins are <strong>overlapping alternations under a quantifier</strong> like <code>(a|a)+</code> or <code>(\w|\d)*</code>, where the branches can match the same thing, so the engine has two indistinguishable choices at every step — and <code>2<sup>n</sup></code> combinations to try when the whole thing fails. The failure is what's expensive, which is exactly why these bugs sail through your tests (which use matching inputs) and only detonate when a user pastes something slightly off.</p>
-      <p>To run the same kind of check over your own patterns from a terminal or a CI job, the repository includes a small command-line checker built on this engine, <a href="https://github.com/moshejs/regex-backtracking#check-your-own-patterns-from-the-command-line">redos-check</a>. It probes each pattern with attack inputs built from the pattern's structure and prints the step counts it measured; finding nothing is not a proof that a pattern is safe.</p>
+      <p>The overlap is not always that easy to see. John D. Cook <a href="https://www.johndcook.com/blog/2026/10/19/regex-backtracking/">wrote about a pattern</a> that spells words out of chemical element symbols, <code>(h|he|li|be|b|c|n|o|…)+</code>. Nothing in it is nested, but <code>co</code> can be read as cobalt or as carbon then oxygen. So <em>n</em> copies of <code>co</code> followed by <code>j</code>, a letter that is in no symbol, leave <code>2<sup>n</sup></code> readings to rule out. <a href="#try=elements">Run it above</a>, with the first 27 elements.</p>
+      <p>To run the same kind of check over your own patterns from a terminal or a CI job, the repository includes a small command-line checker built on this engine, <a href="https://github.com/moshejs/regex-backtracking#check-your-own-patterns-from-the-command-line">redos-check</a>. It probes each pattern with attack inputs built from the pattern's structure and prints the step counts it measured; finding nothing is not a proof that a pattern is safe. For a real audit use <a href="https://github.com/makenowjust-labs/recheck">recheck</a>, a free, open-source ReDoS checker built for that job; this one is here to show its working.</p>
 
       <h2>How real systems avoid it</h2>
       <p>Two families of fixes. The first keeps backtracking but bolts the trap shut: <strong>atomic groups</strong> <code>(?&gt;...)</code> and <strong>possessive quantifiers</strong> <code>a++</code> tell the engine "having matched this, never give it back," which collapses the exponential fan-out. Anchoring precisely and avoiding nested/overlapping quantifiers does the same by construction.</p>
