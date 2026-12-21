@@ -19,6 +19,9 @@
     { name: "nested +",       pattern: "(a+)+$",                 string: "aaaaaaaaaaaaaaaaaa!",  kind: "boom", tag: "boom" },
     { name: "alternation",    pattern: "(a|a)+$",                string: "aaaaaaaaaaaaaaaaa!",   kind: "boom", tag: "boom" },
     { name: "nested .*",      pattern: "(.*a){10}$",             string: "aaaaaaaaaaaaaa!",       kind: "boom", tag: "boom" },
+    // John D. Cook's "spell a word in element symbols" pattern, elements 1 to 27 (hydrogen to cobalt).
+    // $ is ours: it asks for the whole string, which is the case his post describes.
+    { name: "elements", id: "elements", pattern: "(h|he|li|be|b|c|n|o|f|ne|na|mg|al|si|p|s|cl|ar|k|ca|sc|ti|v|cr|mn|fe|co)+$", string: "cocococococococoj", kind: "boom", tag: "boom" },
     { name: "well-behaved",   pattern: "a+b?c*$",                string: "aaaaaaaaaaaaaaaac",     kind: "safe", tag: "safe" },
     { name: "email",          pattern: "[a-z]+@[a-z]+\\.[a-z]+$", string: "hello@moshemalka.com", kind: "safe", tag: "safe" },
   ];
@@ -126,7 +129,16 @@
     const base = s[0] || "a";
     const last = s[s.length - 1];
     const poison = (s.length > 1 && last !== base) ? last : "";
-    return (L) => base.repeat(L) + poison;
+    const unit = repeatingUnit(s.slice(0, s.length - poison.length)) || base;
+    return (L) => unit.repeat(Math.ceil(L / unit.length)).slice(0, L) + poison;
+  }
+
+  /* "cococo" → "co": the shortest piece the whole text repeats, seen at least twice; else "". */
+  function repeatingUnit(text) {
+    for (let p = 1; p * 2 <= text.length; p++) {
+      if (text === text.slice(0, p).repeat(Math.ceil(text.length / p)).slice(0, text.length)) return text.slice(0, p);
+    }
+    return "";
   }
 
   function startSweep() {
@@ -275,9 +287,11 @@
     if (state.parseError) {
       cap.innerHTML = "Fix the pattern to plot the curve.";
     } else {
-      const boom = state.sweep.some((p) => p.capped);
+      const capped = state.sweep.some((p) => p.capped);
+      const boom = capped || state.sweep.some((p) => p.steps > 100000);
+      const unit = repeatingUnit((state.string || "").slice(0, -1));
       cap.innerHTML = boom
-        ? "The red curve is a <b>straight diagonal on a log scale</b> — that's exponential. Every extra character doubles the work until it slams the cap."
+        ? `The red curve is a <b>straight diagonal on a log scale</b> — that's exponential. Every extra ${unit.length > 1 ? `<b>${escapeHtml(unit)}</b>` : "character"} doubles the work${capped ? " until it slams the cap" : ""}.`
         : "The red curve tracks this pattern; it stays low and flat — no blow-up. Compare with the gray linear reference.";
     }
   }
@@ -441,13 +455,25 @@
       const el = document.createElement("span");
       el.className = "preset " + p.kind;
       el.innerHTML = `${escapeHtml(p.name)}<span class="tag">${p.tag}</span>`;
-      el.addEventListener("click", () => {
-        $("#rx-pattern").value = p.pattern;
-        $("#rx-string").value = p.string;
-        runAll();
-      });
+      el.addEventListener("click", () => loadPreset(p));
       host.appendChild(el);
     }
+  }
+
+  function loadPreset(p) {
+    $("#rx-pattern").value = p.pattern;
+    $("#rx-string").value = p.string;
+    runAll();
+  }
+
+  /* #try=elements opens the page with that preset running, for links from elsewhere. */
+  function loadFromHash() {
+    const m = /^#try=([\w-]+)$/.exec(location.hash);
+    const p = m && PRESETS.find((x) => x.id === m[1]);
+    if (!p) return false;
+    loadPreset(p);
+    $("#lab").scrollIntoView();
+    return true;
   }
 
   const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
@@ -467,6 +493,8 @@
 
   window.addEventListener("resize", debounce(drawChart, 120));
 
+  window.addEventListener("hashchange", loadFromHash);
+
   // go
-  runAll();
+  if (!loadFromHash()) runAll();
 })();
