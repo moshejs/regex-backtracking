@@ -1,0 +1,40 @@
+/* Video stage: the page's own tokens (lab.css) at video sizes. No text under 28px (long) or 34px (short). */
+:root { --accent: #ff6b6b; --ok: #4ad07b; --warn: #ffb01f; }
+html, body { margin: 0; overflow: hidden; background: var(--bg); }
+#stage { position: relative; overflow: hidden; background: radial-gradient(70% 70% at 50% 0%, #151924 0%, var(--bg) 70%); color: var(--ink); font-family: var(--sans); line-height: 1.3; }
+#stage.long { width: 1920px; height: 1080px; }
+#stage.short { width: 1080px; height: 1920px; }
+#scene, #shots { position: absolute; inset: 0; }
+.abs { position: absolute; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.title { position: absolute; left: 96px; top: 56px; font-family: var(--mono); font-size: 30px; color: var(--ink-mute); }
+.note { position: absolute; left: 96px; right: 96px; top: 838px; text-align: center; font-size: 28px; color: var(--ink-mute); }
+.center { position: absolute; left: 0; right: 0; text-align: center; }
+
+#caption { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; color: #fff; font-weight: 550; text-wrap: nowrap; }
+#caption span { display: inline-block; padding: .08em .5em; background: #000000d9; border-radius: 10px; line-height: 1.35; white-space: pre; }
+#caption code { font-family: var(--mono); font-size: .95em; color: #ffc9c9; background: none; border: 0; padding: 0; }
+.long #caption { bottom: 44px; font-size: 48px; }
+.short #caption { top: 1330px; font-size: 52px; }
+
+.cells { display: flex; justify-content: center; gap: 10px; }
+.c { display: inline-flex; align-items: center; justify-content: center; font-family: var(--mono); background: var(--surface-2); border: 2px solid var(--line-2); border-radius: 12px; color: var(--ink-soft); }
+.c.bang { color: var(--accent); }
+.c.hot { color: var(--ink); border-color: var(--accent); box-shadow: 0 0 0 5px #ff6b6b40; }
+.c.eaten { color: var(--ink); background: #1d3a2b; border-color: #38794f; }
+.c.cur { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-weight: 700; }
+
+.pat { font-family: var(--mono); font-weight: 600; }
+.pat span { padding: .02em .06em; border-radius: 12px; }
+.num { font-family: var(--mono); font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.bad { color: var(--accent); } .good { color: var(--ok); } .warnc { color: var(--warn); } .mute { color: var(--ink-mute); } .soft { color: var(--ink-soft); }
+
+.split { display: flex; align-items: center; gap: 12px; font-family: var(--mono); }
+.g { display: inline-flex; justify-content: center; border: 3px solid #4b82b5; background: #17293b; border-radius: 12px; color: var(--ink); }
+.x { color: var(--accent); font-weight: 700; }
+
+.bar { position: absolute; background: var(--accent); border-radius: 6px 6px 0 0; }
+.axis { position: absolute; height: 2px; background: var(--line-2); }
+.panelv { position: absolute; background: var(--surface); border: 2px solid var(--line); border-radius: 18px; }
+/* The page capture runs past the captions, so it fades out above them. */
+.shot { position: absolute; -webkit-mask-image: linear-gradient(#000 calc(100% - 60px), transparent); }

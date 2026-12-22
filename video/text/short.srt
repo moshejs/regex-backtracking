@@ -1,0 +1,59 @@
+1
+00:00:00,367 --> 00:00:02,967
+This regex is six characters long.
+
+2
+00:00:02,967 --> 00:00:08,067
+On this input it takes
+4,194,284 steps to say no.
+
+3
+00:00:09,000 --> 00:00:12,300
+The inner plus takes a run of a's.
+
+4
+00:00:12,300 --> 00:00:16,333
+The outer plus lets it
+cut that run into groups.
+
+5
+00:00:16,333 --> 00:00:21,433
+Four a's can be cut eight ways,
+and the engine tries them all.
+
+6
+00:00:21,433 --> 00:00:24,400
+Every one fails at the exclamation mark.
+
+7
+00:00:25,333 --> 00:00:27,933
+One more letter, twice the work.
+
+8
+00:00:27,933 --> 00:00:31,600
+Short tests look fine. Then
+a longer string arrives.
+
+9
+00:00:32,533 --> 00:00:35,833
+In 2019, a regex that
+backtracked enormously
+
+10
+00:00:35,833 --> 00:00:39,133
+helped take Cloudflare
+down for 27 minutes.
+
+11
+00:00:40,067 --> 00:00:44,100
+The fix: leave only one way
+to match each character.
+
+12
+00:00:44,100 --> 00:00:48,833
+Drop the outer group.
+Same answers, 593 steps.
+
+13
+00:00:49,767 --> 00:00:53,067
+Try your own pattern in the free demo.

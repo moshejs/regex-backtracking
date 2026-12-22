@@ -127,6 +127,11 @@ reference fix is not (`test/redos.test.js`).
 To audit real code, use [recheck](https://github.com/makenowjust-labs/recheck), a free, open-source ReDoS
 checker built for that job. redos-check stays a small companion to the page and will not be published.
 
+## Explainer video
+
+`video/` builds a five-minute explainer and a vertical cut from this engine's own step counts. See
+[video/README.md](video/README.md).
+
 ## How it's built
 
 Vanilla HTML/CSS/JS, **zero dependencies**. A recursive-descent parser builds an AST; a
